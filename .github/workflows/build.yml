@@ -15,6 +15,9 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Set up .NET 10 SDK
         uses: actions/setup-dotnet@v6
@@ -24,6 +27,14 @@ jobs:
       - name: Publish framework-dependent ZIP
         shell: pwsh
         run: ./scripts/Publish.ps1
+
+      - name: Check distribution
+        shell: pwsh
+        run: |
+          $packages = @(Get-ChildItem -LiteralPath artifacts/releases -Filter '*.zip' -File)
+          if ($packages.Count -ne 1) { throw 'Expected one ZIP package.' }
+          python scripts/Check-Distribution.py $packages[0].FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v7

@@ -24,22 +24,14 @@
 
 ## 配布物
 
-- ソース参照: `v0.1.0`
-- タグ: `v0.1.0`（上記ソースコミット）
-- ZIP: `artifacts/releases/LinkLauncher-v0.1.0-win-x64.zip`
-- ZIP容量: 158,646 bytes（約154.9 KiB）。展開済みフォルダー: 340,184 bytes。
-- SHA-256: `3a19aaf8a1b1012c7fa6f3f2d6c65210d6ba85e37ff26d4e22195e6aecfd9d27`
-- DLLのProductVersionは `0.1.0`。タグのソースと一致。
-- runtimeconfigはMicrosoft.NETCore.App / Microsoft.WindowsDesktop.App 10.0.0を参照。ランタイム本体は同梱しない。
-- ZIPの9ファイルすべてを読み取り、展開済みファイルとSHA-256で一致を確認。ランタイム・library.json・PDBを含まない。
-- 同梱: EXE、DLL、deps.json、runtimeconfig.json、README、START_HERE.html、MIT LICENSE、THIRD_PARTY_NOTICES.md、licenses/DOTNET-LICENSE.txt。
+- ソース: タグ `v0.1.0`、コミット `v0.1.0`。
+- Release / win-x64 / framework-dependent publish成功。FileVersion `0.1.0.0`、ProductVersion `0.1.0`。
+- ZIP: `LinkLauncher-v0.1.0-win-x64.zip`、154,547 bytes。展開後339,846 bytes。
+- SHA-256: `6e282144730521b67ffd721cfb75953dbb2860a15cb75eb4e8f3497c68c3b73e`。`.zip.sha256`と一致。
+- 全9ファイルをZIP直下に収録。ZIPのCRC、配布フォルダーとの全ファイル一致、ライセンス文書を確認。
+- .NET 10 Core/Desktopの共有フレームワークを使用。ランタイム、PDB、ログ、ユーザーデータを含めない。
+- 配布内容と実行基盤の構成を検査した。この配布確認ではEXEの起動・実マウス入力試験は行っていない。
 
-## GitHub公開
+## 公開ファイル
 
-- [fn-design-eng/LinkLauncher](https://github.com/fn-design-eng/LinkLauncher) を公開リポジトリとして作成。既定ブランチはmain、GitHubのライセンス判定はMIT。
-- [v0.1.0リリース](https://github.com/fn-design-eng/LinkLauncher/releases/tag/v0.1.0) を正式版として公開。ZIPとSHA-256ファイルを添付し、最新リリースに設定。
-- リモートのv0.1.0タグもソースコミット `v0.1.0` に一致。dev.1〜dev.4タグも保持。
-- [GitHub Actions初回ビルド](https://github.com/fn-design-eng/LinkLauncher/actions) が成功。ZIPとチェックサムの成果物を14日間保存。
-- 認証を使わず公開URLからZIPをダウンロードし、158,646 bytesおよび上記SHA-256との一致を確認。
-
-公開結果の追記はドキュメントだけのため、再ビルドは行わず `[skip ci]` を付けて記録する。公開済みの配布物・タグは変更しない。
+[リリースページ](https://github.com/fn-design-eng/LinkLauncher/releases/tag/v0.1.0)でZIPとSHA-256ファイルを配布する。

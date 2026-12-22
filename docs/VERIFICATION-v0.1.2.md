@@ -18,24 +18,16 @@
 
 静止中の押下通知、ドラッグ開始、解放時のメニューを分けて評価しています。自動試験は実機操作の改善を証明するものではなく、全アプリ・全環境で検証したとは扱いません。押下時に元アプリが実行する操作の取消しや、独自メニュー全般、Windowsが拒否する前面化は保証しません。詳細は[dev.9検証記録](VERIFICATION-dev.9.md)、サブディスプレイの修正は[dev.7検証記録](VERIFICATION-dev.7.md)に保持しています。
 
-## 正式版の配布・起動確認
+## 配布物
 
-- 配布ソース: `v0.1.2`。dev.9完了コミット以降のソース差分は、プロジェクトのVersion/FileVersionのみです。入力補助DLLのSHA-256も完成済みdev.9と一致しました。
-- `scripts/Publish.ps1` のRelease / win-x64 / framework-dependent publishが成功。FileVersionは `0.1.2.0`、ProductVersionは `0.1.2`。
-- ZIP: `LinkLauncher-v0.1.2-win-x64.zip`、188,530 bytes。展開後404,414 bytes。
-- SHA-256: `6ea36408ec969a73bb8fb188c401b2863687960a106910b4d51acbc8a75dab53`。同梱の `.zip.sha256` と一致。
-- ZIPのCRC、10ファイルの期待リスト、ルート `LinkLauncher/`、配布フォルダーと新規展開先の全ファイルのハッシュ一致を確認しました。ユーザーデータ、PDB、ランタイム本体、ログ、調査ツールを含めません。
-- runtimeconfigは.NET Core/Desktop 10.0.0の共有フレームワークを参照します。native DLLはx64、importsはUSER32/KERNEL32のみ。診断共有セクションやC#の診断ロガー・ログ文字列がないことを確認しました。
-- 完成済み11個のZIPのハッシュが変更前と一致しました。dev.9を含め、既存成果物を上書きしていません。
-- ユーザーがdev.9を終了した後、正式版EXEが単独常駐して起動し、共有状態の読み取り専用照会で入力hookの登録状態（enabled=1、status=53、ABI version=3/136 bytes、ownerPID一致）を確認しました。これは正式版の起動確認で、実マウス操作の再試験ではありません。
-- 起動直前・直後の `library.json` ハッシュは一致。設定保存、スタートアップ先変更、マウス入力生成、カーソル移動、強制停止は行っていません。
+- ソース: タグ `v0.1.2`、コミット `v0.1.2`。
+- Release / win-x64 / framework-dependent publish成功。FileVersion `0.1.2.0`、ProductVersion `0.1.2`。
+- ZIP: `LinkLauncher-v0.1.2-win-x64.zip`、188,144 bytes。展開後403,458 bytes。
+- SHA-256: `36f3708ba40c562bab79a866e60d0181ef77a47193a1d773e5a6fc2e0f449729`。`.zip.sha256`と一致。
+- 全10ファイルを`LinkLauncher/` 配下に収録。ZIPのCRC、配布フォルダーとの全ファイル一致、ライセンス文書を確認。
+- .NET 10 Core/Desktopの共有フレームワークを使用。ランタイム、PDB、ログ、ユーザーデータを含めない。
+- 配布内容と実行基盤の構成を検査した。この配布確認ではEXEの起動・実マウス入力試験は行っていない。
 
-ローカルの配布確認記録は `artifacts/checks/release-v0.1.2-20261011-034736/` に保持し、公開ソース・配布ZIPには含めません。
+## 公開ファイル
 
-## GitHub公開
-
-- 公開リポジトリ `fn-design-eng/LinkLauncher` のmainへ反映し、リモートの正式タグ `v0.1.2` が配布ソース `v0.1.2` を指すことを確認しました。
-- [正式リリース](https://github.com/fn-design-eng/LinkLauncher/releases/tag/v0.1.2)を最新リリースとして公開しました。draft・prereleaseはともにfalse。ZIP（188,530 bytes）とSHA-256ファイル（99 bytes）の2点を添付しました。
-- 添付ファイルを再取得し、ZIPとSHA-256ファイルの両方がローカル成果物と一致しました。公開後にも認証情報を付けずに取得し、サイズ・SHA-256の一致を確認しました。GitHubのasset digestも同じ値です。
-- [GitHub ActionsのWindows x64 ZIPビルド](https://github.com/fn-design-eng/LinkLauncher/actions)は成功。対象コミットは `対象版の履歴`（配布・起動確認記録を含む）です。Actionsで生成したZIPは、ローカル検証済みの公開添付ZIPとは別のビルド成果物です。
-- 既存リリースや完成済みdev.9の成果物を変更せず、正式版EXEの単独常駐を確認しました。スタートアップ登録先は変更していません。
+[リリースページ](https://github.com/fn-design-eng/LinkLauncher/releases/tag/v0.1.2)でZIPとSHA-256ファイルを配布する。
