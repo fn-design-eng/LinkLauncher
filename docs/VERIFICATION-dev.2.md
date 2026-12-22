@@ -43,7 +43,7 @@
 
 - `scripts/Publish.ps1`: Release / win-x64 / framework-dependent publish成功。コンパイル警告・エラーなし。
 - ZIP: `artifacts/releases/LinkLauncher-v0.1.0-dev.2-win-x64.zip`、151,845 bytes（約148.3 KiB）。展開済みフォルダは324,281 bytes（約316.7 KiB）。
-- アプリのVersionは0.1.0-dev.2、FileVersionは0.1.0.2。ProductVersion末尾のソース参照はビルド時のHEAD（dev.1）であり、この開発ビルドは作業ツリーの変更を含む。完成ソースはローカルタグv0.1.0-dev.2で識別する。正式公開時にはソースをコミットしてからpublishする。
+- アプリのVersionは0.1.0-dev.2、FileVersionは0.1.0.2。版情報は配布EXEで確認できる。この開発ビルドは作業ツリーの変更を含む。完成ソースはローカルタグv0.1.0-dev.2で識別する。正式公開時にはソースをコミットしてからpublishする。
 - 必要な共有フレームワークはMicrosoft.NETCore.App 10.0.0とMicrosoft.WindowsDesktop.App 10.0.0。ランタイム本体は同梱しない。
 - ZIP直下にexe、dll、deps、runtimeconfig、README、導入HTML、MIT LICENSE、THIRD_PARTY_NOTICES。`licenses/DOTNET-LICENSE.txt`を含む。
 - SHA-256記録と再計算値が一致: `7cf764ac16d705fb9616781bb88ddb504a4f0323cb64760d80145cd5fff4a48c`。

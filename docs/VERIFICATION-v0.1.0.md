@@ -24,10 +24,10 @@
 
 ## 配布物
 
-- ソース: タグ `v0.1.0`、コミット `v0.1.0`。
+- ソース: タグ `v0.1.0`。
 - Release / win-x64 / framework-dependent publish成功。FileVersion `0.1.0.0`、ProductVersion `0.1.0`。
-- ZIP: `LinkLauncher-v0.1.0-win-x64.zip`、154,547 bytes。展開後339,846 bytes。
-- SHA-256: `6e282144730521b67ffd721cfb75953dbb2860a15cb75eb4e8f3497c68c3b73e`。`.zip.sha256`と一致。
+- ZIP: `LinkLauncher-v0.1.0-win-x64.zip`、154,403 bytes。展開後339,846 bytes。
+- SHA-256: `8df6df36889e9773cd6c3d831fa635ecda6f320a8b30e621ce628302228ab491`。`.zip.sha256`と一致。
 - 全9ファイルをZIP直下に収録。ZIPのCRC、配布フォルダーとの全ファイル一致、ライセンス文書を確認。
 - .NET 10 Core/Desktopの共有フレームワークを使用。ランタイム、PDB、ログ、ユーザーデータを含めない。
 - 配布内容と実行基盤の構成を検査した。この配布確認ではEXEの起動・実マウス入力試験は行っていない。

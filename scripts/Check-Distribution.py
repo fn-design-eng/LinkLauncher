@@ -84,7 +84,7 @@ def check_history(root, issues):
     objects = {}
     for line in git(root, "rev-list", "--objects", "--all").splitlines():
         oid = line.partition(" ")[0]
-        objects[oid] = None
+        objects[oid] = line.partition(" ")[2]
     projects = {}
     changes = git(root, "log", "--all", "--full-history", "-m", "--root", "--format=",
                   "--raw", "--no-abbrev", "--no-renames", "-z", "--",
@@ -114,6 +114,9 @@ def check_history(root, issues):
                 raise ValueError("Git inspection failed")
             if kind in (b"commit", b"tag", b"blob"):
                 check_content(data, issues)
+            if kind == b"blob" and objects[oid].lower().endswith(".md"):
+                if re.search(rb"(?<![0-9a-f])[0-9a-f]{40}(?![0-9a-f])", data, re.I):
+                    issues.add("unexpected source reference")
             if kind == b"blob" and oid in projects:
                 check_authors(data, issues, projects[oid])
     finally:
@@ -150,8 +153,17 @@ def check_repository(root, issues):
             continue
         check_content(name.encode("utf-8"), issues)
         check_content(path.read_bytes(), issues)
+        if name.lower().endswith(".md"):
+            if re.search(rb"(?<![0-9a-f])[0-9a-f]{40}(?![0-9a-f])", path.read_bytes(), re.I):
+                issues.add("unexpected source reference")
         if name.lower().endswith(".csproj"):
             check_authors(path.read_bytes(), issues, name == project)
+            if name == project:
+                tree = ET.parse(path)
+                values = [node.text or "" for node in tree.iter()
+                          if node.tag.split("}")[-1] == "IncludeSourceRevisionInInformationalVersion"]
+                if values != ["false"]:
+                    issues.add("version configuration")
 
 
 def check_pe(data, issues, require_x64=False, managed=False):
