@@ -5,3 +5,5 @@ artifacts/
 *.user
 *.tmp
 library.json*
+AGENTS.md
+AGENTS.override.md
