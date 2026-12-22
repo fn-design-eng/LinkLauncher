@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import re
+import struct
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -71,6 +72,57 @@ def forbidden_name(name):
     )
 
 
+def check_authors(data, issues, require=False):
+    tree = ET.fromstring(data)
+    authors = [node.text or "" for node in tree.iter()
+               if node.tag.split("}")[-1] == "Authors"]
+    if (require and not authors) or any(value.strip() != NAME for value in authors):
+        issues.add("project authors")
+
+
+def check_history(root, issues):
+    objects = {}
+    for line in git(root, "rev-list", "--objects", "--all").splitlines():
+        oid = line.partition(" ")[0]
+        objects[oid] = None
+    projects = {}
+    changes = git(root, "log", "--all", "--full-history", "-m", "--root", "--format=",
+                  "--raw", "--no-abbrev", "--no-renames", "-z", "--",
+                  ":(icase,glob)**/*.csproj").split("\0")
+    for index in range(0, len(changes) - 1, 2):
+        fields = changes[index].strip().split()
+        if len(fields) != 5 or not fields[0].startswith(":"):
+            raise ValueError("Git inspection failed")
+        name = changes[index + 1]
+        for oid in fields[2:4]:
+            if oid.strip("0"):
+                projects[oid] = projects.get(oid, False) or name == "src/LinkLauncher/LinkLauncher.csproj"
+    process = subprocess.Popen(
+        ["git", "-C", str(root), "cat-file", "--batch"], stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+    )
+    try:
+        for oid in objects:
+            process.stdin.write(oid.encode("ascii") + b"\n")
+            process.stdin.flush()
+            header = process.stdout.readline().split()
+            if len(header) != 3 or header[0].decode("ascii") != oid:
+                raise ValueError("Git inspection failed")
+            kind, size = header[1], int(header[2])
+            data = process.stdout.read(size)
+            if len(data) != size or process.stdout.read(1) != b"\n":
+                raise ValueError("Git inspection failed")
+            if kind in (b"commit", b"tag", b"blob"):
+                check_content(data, issues)
+            if kind == b"blob" and oid in projects:
+                check_authors(data, issues, projects[oid])
+    finally:
+        process.stdin.close()
+        process.stdout.close()
+        if process.wait() != 0:
+            raise ValueError("Git inspection failed")
+
+
 def check_repository(root, issues):
     if git(root, "rev-parse", "--is-shallow-repository").strip() != "false":
         issues.add("shallow repository")
@@ -84,6 +136,7 @@ def check_repository(root, issues):
         if fields[0] == "tag" and fields[1:] != [NAME, f"<{EMAIL}>"]:
             issues.add("tag identity")
 
+    check_history(root, issues)
     paths = list(filter(None, git(root, "ls-files", "-z").split("\0")))
     project = "src/LinkLauncher/LinkLauncher.csproj"
     if project not in paths:
@@ -98,11 +151,53 @@ def check_repository(root, issues):
         check_content(name.encode("utf-8"), issues)
         check_content(path.read_bytes(), issues)
         if name.lower().endswith(".csproj"):
-            tree = ET.parse(path)
-            authors = [node.text or "" for node in tree.iter()
-                       if node.tag.split("}")[-1] == "Authors"]
-            if (name == project and not authors) or any(value.strip() != NAME for value in authors):
-                issues.add("project authors")
+            check_authors(path.read_bytes(), issues, name == project)
+
+
+def check_pe(data, issues, require_x64=False, managed=False):
+    try:
+        def u16(offset):
+            return struct.unpack_from("<H", data, offset)[0]
+
+        def u32(offset):
+            return struct.unpack_from("<I", data, offset)[0]
+
+        if len(data) < 64 or data[:2] != b"MZ":
+            raise ValueError
+        pe = u32(0x3C)
+        if pe < 64 or data[pe:pe + 4] != b"PE\0\0":
+            raise ValueError
+        machine, sections = u16(pe + 4), u16(pe + 6)
+        optional_size = u16(pe + 20)
+        optional = pe + 24
+        magic = u16(optional)
+        if (magic not in (0x10B, 0x20B) or not sections
+                or optional_size < (112 if magic == 0x20B else 96)):
+            raise ValueError
+        if require_x64 and (machine != 0x8664 or magic != 0x20B):
+            raise ValueError
+        section_table = optional + optional_size
+        if section_table + sections * 40 > len(data):
+            raise ValueError
+        if managed:
+            directory = optional + (112 if magic == 0x20B else 96)
+            if directory + 15 * 8 > section_table or u32(directory - 4) < 15:
+                raise ValueError
+            cli_rva, cli_size = u32(directory + 14 * 8), u32(directory + 14 * 8 + 4)
+            if not cli_rva or cli_size < 72:
+                raise ValueError
+            cli_offset = None
+            for index in range(sections):
+                section = section_table + index * 40
+                address, raw_size, raw_offset = (u32(section + 12), u32(section + 16),
+                                                  u32(section + 20))
+                if address <= cli_rva and cli_rva + 72 <= address + raw_size:
+                    cli_offset = raw_offset + cli_rva - address
+                    break
+            if cli_offset is None or cli_offset + 72 > len(data) or u32(cli_offset) < 72:
+                raise ValueError
+    except (ValueError, struct.error):
+        issues.add("PE headers")
 
 
 def check_runtime(data, issues):
@@ -144,6 +239,9 @@ def check_archive(archive, issues):
         check_content(name.encode("utf-8"), issues)
         data = archive.read(info)
         check_content(data, issues)
+        if relative in ("LinkLauncher.exe", "LinkLauncher.MouseHook.x64.dll", "LinkLauncher.dll"):
+            check_pe(data, issues, require_x64=relative != "LinkLauncher.dll",
+                     managed=relative == "LinkLauncher.dll")
         if relative == "LinkLauncher.runtimeconfig.json":
             check_runtime(data, issues)
     if files - REQUIRED:
